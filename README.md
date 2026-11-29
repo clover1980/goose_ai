@@ -70,47 +70,71 @@ Installation & Build Guide (Ubuntu / Linux)
     sudo apt update
     sudo apt install -y build-essential libc6-dev gcc libgomp1 libcurl4-openssl-dev git
 ### 2. Install the Goose Compiler
-##### Download the latest Linux x64 prebuilt release of the Goose programming language (aardappel/goose/releases), extract it into ~/goose, and add it to your PATH:
-    mkdir -p ~/goose
-    cd ~/Downloads
-    wget github.com
-    tar -xzf goose-linux-x64.tar.gz -C ~/goose --strip-components=1
-    echo 'export PATH="$HOME/goose:$PATH"' >> ~/.bashrc
-    source ~/.bashrc
-(Note: If the release archive filename on the GitHub Releases page includes a version tag, adjust the wget and tar filename accordingly).
-##### Verify that goose is working:
-    goose --version
-### 3. Clone goose_ai and Stage Working Files
-##### Clone the repository and copy goose_ai.goose and ai_bridge.c into your home directory (~), where /evolve expects them during live self-modification:
-    git clone https://github.com ~/goose_ai
-    cp ~/goose_ai/goose_ai.goose ~/goose_ai/ai_bridge.c ~
+Install `cmake` (if not already installed), clone the [aardappel/goose](https://github.com/aardappel/goose) repository, build the compiler from source, and add `~/goose/build` to your `PATH`:
+
+```bash
+sudo apt install -y cmake
+git clone https://github.com.git ~/goose
+cd ~/goose
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release -j\$(nproc)
+echo 'export PATH="HOME/goose/build:PATH"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+Verify that `goose` is working:
+
+```bash
+goose --version
+```
+
+### 3. Clone `goose_ai` and Stage Working Files
+
+Clone the repository and copy `goose_ai.goose` and `ai_bridge.c` into your home directory (`~`), where `/evolve` expects them during live self-modification:
+
+```bash
+git clone https://github.com/clover1980/goose_ai
+cp ~/goose_ai/goose_ai.goose ~/goose_ai/ai_bridge.c ~
+```
+
 ### 4. Transpile Goose to C and Compile
-##### Use goose --standalone to generate a self-contained C file (goose_ai.c), compile both C translation units with gcc -O3, and link them into ./goose_ai_bin:
-    cd ~
-    goose --standalone -o goose_ai.c goose_ai.goose
-    gcc -O3 -c ai_bridge.c -o ai_bridge.o
-    gcc -O3 -c goose_ai.c -o goose_ai.o
-    gcc -O3 goose_ai.o ai_bridge.o -lcurl -lm -lpthread -o goose_ai_bin
-(Why goose_ai_bin? Naming the executable goose_ai_bin avoids colliding with the ~/goose_ai repository directory).
+
+Use `goose -o` to generate a self-contained C file (`goose_ai.c`), compile both C translation units with `gcc -O3`, and link them into `./goose_ai_bin`:
+
+```bash
+cd ~
+goose -o goose_ai.c goose_ai.goose
+gcc -O3 -c ai_bridge.c -o ai_bridge.o
+gcc -O3 -c goose_ai.c -o goose_ai.o
+gcc -O3 goose_ai.o ai_bridge.o -lcurl -lm -lpthread -o goose_ai_bin
+```
+
+*(Why `goose_ai_bin`? Naming the executable `goose_ai_bin` avoids colliding with the `~/goose_ai` repository directory.)*
 ### 5. Start Your Local LLM Server & Launch goose_ai_bin
 ##### Start llama-server on port 9931 (or update the endpoint URL in ~/goose_ai.goose to match your port/host, such as 11434 for Ollama, and re-run Step 4):
-    llama-server -m /path/to/your-model.gguf --host 127.0.0.1 --port 9931 --alias local-model -c 16384 -ngl 99 
+    llama-server -m /path/to/your-model.gguf -c 16384 -ngl 99 (other flags according to your experience with llama.cpp)
    (the context here is 16384, better to have 32768 or more if your hardware allows)
-##### In another terminal, launch goose_ai_bin:
-    cd ~
-    ./goose_ai_bin
+   
+In another terminal, launch `goose_ai_bin`:
 
-### Quick Test in ./goose_ai_bin
-##### Start ./goose_ai_bin and run an evolution to hook up the new helpers:
-    ./goose_ai_bin
+```bash
+cd ~
+./goose_ai_bin
+```
 
-##### Then inside the prompt, enter:
-    /evolve add /read <filepath> to inspect files and /sh <command> to run and analyze shell commands
+### Quick Test
 
-or
+Once inside the `goose_ai_bin` prompt, test live self-evolution by entering:
 
-    /evolve add /read <filepath> using prepare_file_prompt, /sh <cmd> using prepare_exec_prompt, and /save_reply using save_last_reply
----
+```text
+/evolve add /read <filepath> to inspect files and /sh <command> to run and analyze shell commands
+```
+
+or:
+
+```text
+/evolve add /read <filepath> using prepare_file_prompt, /sh <cmd> using prepare_exec_prompt, and /save_reply using save_last_reply
+```
 
 ## Command Reference (`goose_ai`)
 
