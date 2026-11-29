@@ -6,7 +6,7 @@ Disclaimer: this is a hobby project, work or updates not guaranteed, be ready th
 3. i'm naming self-improvement function "Ai tree architecture", which is really random and unpredictable, you growing your own Ai from scratch, it's also hard to revert back all succeeded improvements.
 4. We need to be concentrated on 2 main goals - keeping code size small as possible and in self-improvement would be great to offer user 3 random improving ways (branches of "Ai tree").
 5. more maintenance tests planned.
-6. i'm thinking to get it to 2.0 with addition of back-ups/restores to self-improvement mechanics, with gen temperature to be more creative and freeze this project as base platform (after random self-improvements(growing) it will be hard to keep track of changes), at the same time forking it in attempting to reproduce in this engine my own DSH-original one is not really working as ive wanted, many plugins there ignored by model.</i>
+6. i'm thinking to get it to 2.0 with addition of back-ups/restores to self-improvement mechanics, with gen temperature to be more creative and freeze this project as base platform (after random self-improvements(growing) it will be hard to keep track of changes), at the same time forking it in attempting to reproduce in this engine my own DSH-the original one is not really working as ive wanted, many plugins there ignored by model.</i>
 
 
 # Goose_AI 🦢⚡
