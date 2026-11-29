@@ -1,9 +1,12 @@
+Disclaimer: this is a hobby project, work or updates not guaranteed, be ready that it may not work at all.
+
 <i>Testing results:
 1. i really like that model running here is x2 faster by tokens/sec than in other apps, esp DSH (via llama.cpp local server). It would be great to reproduce Deepseek harness here, but it will be quite complex work (maybe you could "grow" it here after several iterations?). 
-2. self-improvement really works, but i've connected a very powerful and large model to it (not tested with small models yet)-the Deepseek V4.1 Flash 1017 in Q2_K quality (230Gb Ram). Also in model it require a big context size because it fully copied the current source code and after analyzing it adding changes to it, everything need to fit, i'm using a huge context like 230K by default, not tested the exact sizes [View Result ver 1.8-1.9](self-improve_test.txt)
-3. i'm naming self-improvement function "Ai tree architecture", which is really random and unpredictable, you growing your own Ai from scratch, it's also hard to revert back all successed improvements.
+2. self-improvement really works (its not improve Ai model, we are not there yet, only tooling/instruments) but i've connected a very powerful and large model to it (not tested with small models yet)-the Deepseek V4.1 Flash 1017 in Q2_K quality (230Gb Ram). Also in model it require a big context size because it fully copied the current source code and after analyzing it adding changes to it, everything need to fit, i'm using a huge context like 230K by default, not tested the exact sizes [View Result ver 1.8-1.9](self-improve_test.txt)
+3. i'm naming self-improvement function "Ai tree architecture", which is really random and unpredictable, you growing your own Ai from scratch, it's also hard to revert back all succeeded improvements.
 4. We need to be concentrated on 2 main goals - keeping code size small as possible and in self-improvement would be great to offer user 3 random improving ways (branches of "Ai tree").
-5. more maintenance tests planned.</i>
+5. more maintenance tests planned.
+6. i'm thinking to get it to 2.0 with addition of back-ups/restores to self-improvement mechanics, with gen temperature to be more creative and freeze this project as base platform (after random self-improvements(growing) it will be hard to keep track of changes), at the same time forking it in attempting to reproduce in this engine my own DSH-original one is not really working as ive wanted, many plugins there ignored by model.</i>
 
 
 # Goose_AI 🦢⚡
