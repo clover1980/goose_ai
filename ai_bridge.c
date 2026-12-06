@@ -38,6 +38,7 @@ static char g_json_payload[524288] = {0};
 static char g_evolve_code[262144] = {0};
 static size_t g_evolve_len = 0;
 static int g_capture_mode = 0;
+static float g_llm_temp = 0.7f;
 
 static char g_last_reply[MAX_MSG_LEN] = {0};
 static size_t g_reply_len = 0;
