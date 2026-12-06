@@ -75,7 +75,11 @@ static void get_session_path(const char *arg, char *buf, size_t max_len) {
 }
 
 void handle_help_cmd(void) {
-    printf("\n\x1b[1;35m=== GooseAI v1.8 Command Reference ===\x1b[0m\n");
+    printf("\n\x1b[1;35m=== GooseAI v1.9 — AI Tree Command Reference ===\x1b[0m\n");
+    printf("\x1b[1;33mAI Tree Evolution:\x1b[0m\n");
+    printf("  \x1b[1;36m/evolve\x1b[0m            Generate 3 random evolutionary branches & pick one\n");
+    printf("  \x1b[1;36m/evolve <goal>\x1b[0m     Rewrite goose_ai.goose for <goal>, compile & hot-swap\n");
+    printf("  \x1b[1;36m/revert\x1b[0m            Roll back to goose_ai.goose.bak, recompile & swap\n\n");
     printf("\x1b[1;33mSession & Memory:\x1b[0m\n");
     printf("  \x1b[1;36m/save [name]\x1b[0m       Save active chat to slot (default: 'default')\n");
     printf("  \x1b[1;36m/load [name]\x1b[0m       Restore chat from saved slot\n");
@@ -83,14 +87,15 @@ void handle_help_cmd(void) {
     printf("  \x1b[1;36m/delete <name>\x1b[0m     Delete a saved session file\n");
     printf("  \x1b[1;36m/export [name]\x1b[0m     Export active chat (or saved slot) to Markdown (.md)\n");
     printf("  \x1b[1;36m/clear\x1b[0m             Clear active chat memory (keeps system prompt)\n\n");
-    printf("\x1b[1;33mPersona & Self-Evolution:\x1b[0m\n");
-    printf("  \x1b[1;36m/system [prompt]\x1b[0m   View or set & save persistent system persona\n");
-    printf("  \x1b[1;36m/evolve <goal>\x1b[0m     Rewrite goose_ai.goose, compile & hot-swap live\n\n");
-    printf("\x1b[1;33mHardware Diagnostics :\x1b[0m\n");
+    printf("\x1b[1;33mHardware Diagnostics:\x1b[0m\n");
     printf("  \x1b[1;36m/health\x1b[0m            Full GPU + RAM telemetry + EDAC/MCE check\n");
     printf("  \x1b[1;36m/gpu\x1b[0m               Check VRAM, temp, utilization & power\n");
-    printf("  \x1b[1;36m/top\x1b[0m               Inspect top physical RAM-consuming processes\n\n");
+    printf("  \x1b[1;36m/temps\x1b[0m             Read CPU/NVMe/system thermal sensors\n");
+    printf("  \x1b[1;36m/ecc\x1b[0m               Query EDAC / MCE hardware memory error logs\n");
+    printf("  \x1b[1;36m/top\x1b[0m               Inspect top physical RAM-consuming processes\n");
+    printf("  \x1b[1;36m/uptime\x1b[0m            Check uptime, load averages & free RAM\n\n");
     printf("\x1b[1;33mGeneral:\x1b[0m\n");
+    printf("  \x1b[1;36m/system [prompt]\x1b[0m   View or set & save persistent system persona\n");
     printf("  \x1b[1;36m/help\x1b[0m              Show this command reference\n");
     printf("  \x1b[1;36m/quit\x1b[0m or \x1b[1;36mexit\x1b[0m      Exit GooseAI\n");
 }
@@ -451,7 +456,9 @@ static void pick_three_branches(sl_u8 ep_sl, sl_u8 mod_sl) {
     g_evolve_len = 0;
     g_evolve_code[0] = '\0';
     g_capture_mode = 1;
+    g_llm_temp = 0.92f;
     query_local_llm(ep_sl, mod_sl);
+    g_llm_temp = 0.7f;
     g_capture_mode = 0;
 
     char *p = g_evolve_code;
@@ -651,7 +658,7 @@ else if (*key == 't') out_c = '\t';
 else out_c = *key;
 }
 putchar(out_c);
-if (g_capture_mode) {
+if () {
 if (g_evolve_len + 1 < sizeof(g_evolve_code)) {
 g_evolve_code[g_evolve_len++] = out_c;
 g_evolve_code[g_evolve_len] = '\0';
@@ -681,7 +688,7 @@ size_t offset = (size_t)snprintf(g_json_payload, max_payload,
 "{\"model\":\"%s\",\"temperature\":%.2f,\"stream\":true,\"messages\":["
 "{\"role\":\"system\",\"content\":\"%s\"}",
 model_name, g_llm_temp, escaped_sys);
-if (!g_capture_mode) {
+if (!) {
 append_history("user", g_input_buf);
 for (int i = 0; i < g_history_count && offset + 64 < max_payload; i++) {
 json_escape(g_history[i].content, escaped_msg, sizeof(escaped_msg));
@@ -707,7 +714,7 @@ struct curl_slist *headers = NULL;
 headers = curl_slist_append(headers, "Content-Type: application/json");
 g_reply_len = 0;
 g_last_reply[0] = '\0';
-if (!g_capture_mode) {
+if (!) {
 printf("\x1b[1;32mGooseAI > \x1b[0m");
 fflush(stdout);
 }
@@ -720,10 +727,10 @@ curl_easy_setopt(curl, CURLOPT_TIMEOUT, 0L);
 CURLcode res = curl_easy_perform(curl);
 if (res != CURLE_OK) {
 printf("\n\x1b[1;31m[Connection Error: %s]\x1b[0m\n", curl_easy_strerror(res));
-if (!g_capture_mode && g_history_count > 0) g_history_count--;
+if (! && g_history_count > 0) g_history_count--;
 } else {
 printf("\n");
-if (!g_capture_mode && g_reply_len > 0) {
+if (! && g_reply_len > 0) {
 append_history("assistant", g_last_reply);
 }
 }
@@ -767,7 +774,9 @@ printf("\x1b[1;33m[Evolving] Asking model to rewrite goose_ai.goose...\x1b[0m\n\
 g_evolve_len = 0;
 g_evolve_code[0] = '\0';
 g_capture_mode = 1;
+g_llm_temp = 0.15f;
 query_local_llm(ep_sl, mod_sl);
+g_llm_temp = 0.7f;
 g_capture_mode = 0;
 if (g_evolve_len == 0) {
     printf("\n\x1b[1;31m[Evolve Aborted] No code received from model.\x1b[0m\n");
