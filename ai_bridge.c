@@ -678,9 +678,9 @@ static char escaped_msg[MAX_MSG_LEN * 2];
 json_escape(g_system_prompt, escaped_sys, sizeof(escaped_sys));
 size_t max_payload = sizeof(g_json_payload);
 size_t offset = (size_t)snprintf(g_json_payload, max_payload,
-"{\"model\":\"%s\",\"stream\":true,\"messages\":["
+"{\"model\":\"%s\",\"temperature\":%.2f,\"stream\":true,\"messages\":["
 "{\"role\":\"system\",\"content\":\"%s\"}",
-model_name, escaped_sys);
+model_name, g_llm_temp, escaped_sys);
 if (!g_capture_mode) {
 append_history("user", g_input_buf);
 for (int i = 0; i < g_history_count && offset + 64 < max_payload; i++) {
