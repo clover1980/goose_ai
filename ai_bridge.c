@@ -789,7 +789,11 @@ snprintf(g_input_buf, sizeof(g_input_buf),
 "- prepare_file_prompt(\"question\") (reads path after command space into prompt)\n"
 "- prepare_exec_prompt(\"question\") (runs shell command after command space into prompt)\n"
 "- save_last_reply(\"filepath\") (writes last LLM reply to disk)\n"
-"CRITICAL RULES: Output ONLY raw valid Goose code. No markdown fences (```), no explanations. Keep all extern fn declarations intact.",
+"CRITICAL RULES:\n"
+"1. Output ONLY raw valid Goose code. No markdown fences (```), no explanations.\n"
+"2. Keep all existing extern fn declarations intact.\n"
+"3. NEVER invent new extern fn declarations or call C functions not listed above (unknown symbols fail gcc linking).\n"
+"4. Keep goose_ai.goose as small and compact as possible.",
 src_code, goal);
 printf("\x1b[1;33m[Evolving] Asking model to rewrite goose_ai.goose...\x1b[0m\n\n");
 g_evolve_len = 0;
