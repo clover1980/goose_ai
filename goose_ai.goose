@@ -41,7 +41,7 @@ fn main() {
     print("\x1b[2m  Diag: /gpu /temps /ecc /top /uptime\x1b[0m");
     print("\x1b[1;35m=========================================================================================================\x1b[0m");
 
-    let endpoint = "http://127.0.0";
+    let endpoint = "http://127.0.0.1:9931/v1/chat/completions\0";
     let model = "local-model\0";
 
     while true {
