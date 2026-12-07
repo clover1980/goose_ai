@@ -491,7 +491,7 @@ static void pick_three_branches(sl_u8 ep_sl, sl_u8 mod_sl) {
 
     while (*p && count < 3) {
         while (*p == ' ' || *p == '\n' || *p == '\r' || *p == '\t') p++;
-        if (*p >= '1' && *p <= '9' && (p == '.' || p == ')')) {
+        if (*p >= '1' && *p <= '9' && (p[1] == '.' || p[1] == ')')) {
             p += 2;
             while (*p == ' ') p++;
             int j = 0;
@@ -678,16 +678,16 @@ else if (*key == 't') out_c = '\t';
 else out_c = *key;
 }
 putchar(out_c);
-if () {
-if (g_evolve_len + 1 < sizeof(g_evolve_code)) {
-g_evolve_code[g_evolve_len++] = out_c;
-g_evolve_code[g_evolve_len] = '\0';
-}
+if (g_capture_mode) {
+    if (g_evolve_len + 1 < sizeof(g_evolve_code)) {
+        g_evolve_code[g_evolve_len++] = out_c;
+        g_evolve_code[g_evolve_len] = '\0';
+    }
 } else {
-if (g_reply_len + 1 < sizeof(g_last_reply)) {
-g_last_reply[g_reply_len++] = out_c;
-g_last_reply[g_reply_len] = '\0';
-}
+    if (g_reply_len + 1 < sizeof(g_last_reply)) {
+        g_last_reply[g_reply_len++] = out_c;
+        g_last_reply[g_reply_len] = '\0';
+    }
 }
 key++;
 }
@@ -708,22 +708,22 @@ size_t offset = (size_t)snprintf(g_json_payload, max_payload,
 "{\"model\":\"%s\",\"temperature\":%.2f,\"stream\":true,\"messages\":["
 "{\"role\":\"system\",\"content\":\"%s\"}",
 model_name, g_llm_temp, escaped_sys);
-if (!) {
-append_history("user", g_input_buf);
-for (int i = 0; i < g_history_count && offset + 64 < max_payload; i++) {
-json_escape(g_history[i].content, escaped_msg, sizeof(escaped_msg));
-int written = snprintf(g_json_payload + offset, max_payload - offset,
-",{\"role\":\"%s\",\"content\":\"%s\"}",
-g_history[i].role, escaped_msg);
-if (written > 0) offset += (size_t)written;
-}
+if (!g_capture_mode) {
+    append_history("user", g_input_buf);
+    for (int i = 0; i < g_history_count && offset + 64 < max_payload; i++) {
+        json_escape(g_history[i].content, escaped_msg, sizeof(escaped_msg));
+        int written = snprintf(g_json_payload + offset, max_payload - offset,
+            ",{\"role\":\"%s\",\"content\":\"%s\"}",
+            g_history[i].role, escaped_msg);
+        if (written > 0) offset += (size_t)written;
+    }
 } else {
-json_escape(g_input_buf, escaped_msg, sizeof(escaped_msg));
-if (offset + 64 < max_payload) {
-int written = snprintf(g_json_payload + offset, max_payload - offset,
-",{\"role\":\"user\",\"content\":\"%s\"}", escaped_msg);
-if (written > 0) offset += (size_t)written;
-}
+    json_escape(g_input_buf, escaped_msg, sizeof(escaped_msg));
+    if (offset + 64 < max_payload) {
+        int written = snprintf(g_json_payload + offset, max_payload - offset,
+            ",{\"role\":\"user\",\"content\":\"%s\"}", escaped_msg);
+        if (written > 0) offset += (size_t)written;
+    }
 }
 if (offset + 4 < max_payload) {
 snprintf(g_json_payload + offset, max_payload - offset, "]}");
