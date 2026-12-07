@@ -1,5 +1,5 @@
-#ifndef AI_BRIDGE_H
-#define AI_BRIDGE_H
+#ifndef AI_BRIDGE_C
+#define AI_BRIDGE_C
 #include <stdint.h>
 #include <string.h>
 typedef struct { uint8_t *data; int64_t len; } gs_sl_u8_bridge;
