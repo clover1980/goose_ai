@@ -74,11 +74,11 @@ Install `cmake` (if not already installed), clone the [aardappel/goose](https://
 
 ```bash
 sudo apt install -y cmake
-git clone https://github.com.git ~/goose
+git clone https://github.com ~/goose
 cd ~/goose
 cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --config Release -j\$(nproc)
-echo 'export PATH="HOME/goose/build:PATH"' >> ~/.bashrc
+cmake --build build --config Release -j$(nproc)
+echo 'export PATH="$HOME/goose/build:$PATH"' >> ~/.bashrc
 source ~/.bashrc
 ```
 
@@ -152,6 +152,11 @@ or:
 | `/gpu` | Inspect GPU temperature, VRAM, utilization, and wattage |
 | `/top` | Inspect top physical RAM-consuming processes |
 | `/evolve <goal>` | Self-modify `goose_ai.goose`, verify compilation, and hot-swap live |
+| `/evolve (no arguments)` | Launches the AI Tree generator, proposing 3 random compact upgrade paths for you to select and build live |
+| `/revert` | Rolls back goose_ai.goose to the previous saved backup generation (.bak1 through .bak3), recompiles, and swaps back into the older binary |
+| `/temps` | Reads CPU, NVMe, and motherboard thermal sensors via lm-sensors and checks for overheating or throttling |
+| `/ecc` | Inspects /var/log/ram_telemetry.csv and kernel logs for correctable or uncorrectable RAM/GPU memory errors |
+| `/uptime` | Checks how long the server has been running, current CPU load averages, and available free RAM |
 | `/quit` or `exit` | Exit GooseAI |
 
 ---
