@@ -74,7 +74,7 @@ Install `cmake` (if not already installed), clone the [aardappel/goose](https://
 
 ```bash
 sudo apt install -y cmake
-git clone https://github.com ~/goose
+git clone https://github.com/aardappel/goose.git ~/goose
 cd ~/goose
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release -j$(nproc)
