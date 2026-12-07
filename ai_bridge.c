@@ -415,16 +415,36 @@ int is_revert_cmd(void) {
 void revert_evolve(void) {
     const char *home = getenv("HOME");
     if (home) chdir(home);
-    if (access("goose_ai.goose.bak", F_OK) != 0) {
-        printf("\x1b[1;31m[Revert Error] No goose_ai.goose.bak backup found.\x1b[0m\n");
+
+    if (access("goose_ai.goose.bak1", F_OK) != 0) {
+        printf("\x1b[1;31m[Revert Error] No backup generations (goose_ai.goose.bak1) found.\x1b[0m\n");
         return;
     }
-    printf("\x1b[1;33m[Reverting] Restoring goose_ai.goose.bak and recompiling...\x1b[0m\n");
-    int status = system("cp goose_ai.goose.bak goose_ai.goose && goose --standalone -o goose_ai_prev.c goose_ai.goose && gcc -O3 -c goose_ai_prev.c -o goose_ai_prev.o && gcc -O3 goose_ai_prev.o ai_bridge.o -lcurl -lm -lpthread -o ./goose_ai_bin");
+
+    int remaining = (access("goose_ai.goose.bak2", F_OK) == 0) +
+                    (access("goose_ai.goose.bak3", F_OK) == 0);
+
+    printf("\x1b[1;33m[Reverting] Restoring previous generation (%d older backup(s) left)...\x1b[0m\n", remaining);
+
+    int status = system(
+        "cp goose_ai.goose.bak1 goose_ai.goose && "
+        "goose --standalone -o goose_ai_prev.c goose_ai.goose && "
+        "gcc -O3 -c goose_ai_prev.c -o goose_ai_prev.o && "
+        "gcc -O3 goose_ai_prev.o ai_bridge.o -lcurl -lm -lpthread -o ./goose_ai_bin"
+    );
+
     if (status != 0) {
         printf("\x1b[1;31m[Revert Failed] Compilation error on backup.\x1b[0m\n");
         return;
     }
+
+    // Shift older backups forward so repeated /revert commands step further back
+    system(
+        "rm -f goose_ai.goose.bak1; "
+        "[ -f goose_ai.goose.bak2 ] && mv goose_ai.goose.bak2 goose_ai.goose.bak1; "
+        "[ -f goose_ai.goose.bak3 ] && mv goose_ai.goose.bak3 goose_ai.goose.bak2"
+    );
+
     save_session_file("hotswap", 1);
     char *args[] = {"./goose_ai_bin", NULL};
     execv("./goose_ai_bin", args);
@@ -804,9 +824,15 @@ if (status != 0) {
 printf("\x1b[1;31m[Rollback] Candidate failed to compile! Keeping current stable version.\x1b[0m\n");
 return;
 }
-printf("\x1b[1;32m[Success] Compilation passed! Saving context, backing up source & hot-swapping...\x1b[0m\n");
+printf("\x1b[1;32m[Success] Compilation passed! Saving context, rotating backups & hot-swapping...\x1b[0m\n");
 save_session_file("hotswap", 1);
-system("cp goose_ai.goose goose_ai.goose.bak && mv goose_ai_next.goose goose_ai.goose && mv goose_ai_next ./goose_ai_bin");
+system(
+    "[ -f goose_ai.goose.bak2 ] && mv goose_ai.goose.bak2 goose_ai.goose.bak3; "
+    "[ -f goose_ai.goose.bak1 ] && mv goose_ai.goose.bak1 goose_ai.goose.bak2; "
+    "cp goose_ai.goose goose_ai.goose.bak1 && "
+    "mv goose_ai_next.goose goose_ai.goose && "
+    "mv goose_ai_next ./goose_ai_bin"
+);
 char *args[] = {"./goose_ai_bin", NULL};
 execv("./goose_ai_bin", args);
 }
