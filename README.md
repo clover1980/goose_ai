@@ -112,7 +112,8 @@ gcc -O3 goose_ai.o ai_bridge.o -lcurl -lm -lpthread -o goose_ai_bin
 *(Why `goose_ai_bin`? Naming the executable `goose_ai_bin` avoids colliding with the `~/goose_ai` repository directory.)*
 ### 5. Start Your Local LLM Server & Launch goose_ai_bin
 ##### Start llama-server on port 9931 (or update the endpoint URL in ~/goose_ai.goose to match your port/host, such as 11434 for Ollama, and re-run Step 4):
-    llama-server -m /path/to/your-model.gguf -c 16384 -ngl 99 (other flags according to your experience with llama.cpp)
+    llama-server -m /path/to/your-model.gguf -c 16384 -ngl 99 
+   (other flags according to your experience with llama.cpp)
    (the context here is 16384, better to have 32768 or more if your hardware allows)
    
 In another terminal, launch `goose_ai_bin`:
