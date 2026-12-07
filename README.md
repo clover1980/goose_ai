@@ -9,7 +9,7 @@ Disclaimer: this is a hobby project, work or updates not guaranteed, be ready th
 6. i'm thinking to get it to 2.0 with addition of back-ups/restores to self-improvement mechanics, with gen temperature to be more creative and freeze this project as base platform (after random self-improvements(growing) it will be hard to keep track of changes), at the same time forking it in attempting to reproduce in this engine my own DSH-the original one is not really working as ive wanted, many plugins there ignored by model.</i>
 
 
-# Goose_AI 🦢⚡ ver. 1.9
+# Goose_AI 🦢⚡ ver. 2.0
 
 **A zero-heap, self-evolving local terminal AI assistant (`goose_ai`) written in the [Goose](https://aardappel.github.io/goose/) systems language and C.**
 
