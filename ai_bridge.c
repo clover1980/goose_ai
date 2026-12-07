@@ -734,9 +734,9 @@ struct curl_slist *headers = NULL;
 headers = curl_slist_append(headers, "Content-Type: application/json");
 g_reply_len = 0;
 g_last_reply[0] = '\0';
-if (!) {
-printf("\x1b[1;32mGooseAI > \x1b[0m");
-fflush(stdout);
+if (!g_capture_mode) {
+    printf("\x1b[1;32mGooseAI > \x1b[0m");
+    fflush(stdout);
 }
 curl_easy_setopt(curl, CURLOPT_URL, endpoint);
 curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
@@ -746,14 +746,15 @@ curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 30L);
 curl_easy_setopt(curl, CURLOPT_TIMEOUT, 0L);
 CURLcode res = curl_easy_perform(curl);
 if (res != CURLE_OK) {
-printf("\n\x1b[1;31m[Connection Error: %s]\x1b[0m\n", curl_easy_strerror(res));
-if (! && g_history_count > 0) g_history_count--;
+    printf("\n\x1b[1;31m[Connection Error: %s]\x1b[0m\n", curl_easy_strerror(res));
+    if (!g_capture_mode && g_history_count > 0) g_history_count--;
 } else {
-printf("\n");
-if (! && g_reply_len > 0) {
-append_history("assistant", g_last_reply);
+    printf("\n");
+    if (!g_capture_mode && g_reply_len > 0) {
+        append_history("assistant", g_last_reply);
+    }
 }
-}
+
 curl_slist_free_all(headers);
 curl_easy_cleanup(curl);
 }
