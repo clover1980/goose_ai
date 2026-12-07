@@ -1,4 +1,4 @@
-// goose_ai.goose — v1.9 with Smarter Diagnostics Dispatch + Multi-Turn Memory
+// goose_ai.goose — v2.0 AI Tree Architecture with Multi-Gen Revert + Multi-Turn Memory
 extern fn load_system_prompt();
 extern fn handle_help_cmd();
 extern fn handle_system_cmd();
@@ -36,8 +36,8 @@ fn main() {
     load_system_prompt();
 
     print("\x1b[1;35m=========================================================================================================\x1b[0m");
-    print("\x1b[1;37m  GOOSE-AI v1.9  |  Self-Evolving Zero-Heap Assistant (Type /help for all commands)\x1b[0m");
-    print("\x1b[2m  Meta: /help /system /save /load /sessions /delete /export /clear /health /evolve /quit\x1b[0m");
+    print("\x1b[1;37m  GOOSE-AI v2.0  |  Self-Evolving Zero-Heap Assistant (Type /help for all commands)\x1b[0m");
+    print("\x1b[2m  Meta: /help /system /save /load /sessions /delete /export /clear /health /evolve /revert /quit\x1b[0m");
     print("\x1b[2m  Diag: /gpu /temps /ecc /top /uptime\x1b[0m");
     print("\x1b[1;35m=========================================================================================================\x1b[0m");
 
