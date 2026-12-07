@@ -75,7 +75,7 @@ static void get_session_path(const char *arg, char *buf, size_t max_len) {
 }
 
 void handle_help_cmd(void) {
-    printf("\n\x1b[1;35m=== GooseAI v1.9 — AI Tree Command Reference ===\x1b[0m\n");
+    printf("\n\x1b[1;35m=== GooseAI v2.0 — AI Tree Command Reference ===\x1b[0m\n");
     printf("\x1b[1;33mAI Tree Evolution:\x1b[0m\n");
     printf("  \x1b[1;36m/evolve\x1b[0m            Generate 3 random evolutionary branches & pick one\n");
     printf("  \x1b[1;36m/evolve <goal>\x1b[0m     Rewrite goose_ai.goose for <goal>, compile & hot-swap\n");
