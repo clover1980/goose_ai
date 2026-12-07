@@ -103,7 +103,7 @@ Use `goose -o` to generate a self-contained C file (`goose_ai.c`), compile both 
 
 ```bash
 cd ~
-goose -o goose_ai.c goose_ai.goose
+goose --standalone -o goose_ai.c goose_ai.goose
 gcc -O3 -c ai_bridge.c -o ai_bridge.o
 gcc -O3 -c goose_ai.c -o goose_ai.o
 gcc -O3 goose_ai.o ai_bridge.o -lcurl -lm -lpthread -o goose_ai_bin
