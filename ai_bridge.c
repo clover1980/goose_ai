@@ -34,7 +34,7 @@ static int g_history_count = 0;
 
 static char g_input_buf[MAX_MSG_LEN] = {0};
 static char g_system_prompt[8192] = {0};
-static char g_json_payload[524288] = {0};
+static char g_json_payload[1048576] = {0};
 static char g_evolve_code[262144] = {0};
 static size_t g_evolve_len = 0;
 static int g_capture_mode = 0;
@@ -661,40 +661,47 @@ snprintf(g_input_buf, sizeof(g_input_buf),
 raw_stats);
 }
 size_t stream_callback(char *ptr, size_t size, size_t nmemb, void *userdata) {
-(void)userdata;
-size_t total = size * nmemb;
-char *pos = ptr;
-char *end = ptr + total;
-while (pos < end) {
-char *key = strstr(pos, "\"content\":\"");
-if (!key || key >= end) break;
-key += 11;
-while (key < end && *key != '"') {
-char out_c = *key;
-if (*key == '\\' && key + 1 < end) {
-key++;
-if (*key == 'n') out_c = '\n';
-else if (*key == 't') out_c = '\t';
-else out_c = *key;
-}
-putchar(out_c);
-if (g_capture_mode) {
-    if (g_evolve_len + 1 < sizeof(g_evolve_code)) {
-        g_evolve_code[g_evolve_len++] = out_c;
-        g_evolve_code[g_evolve_len] = '\0';
+    (void)userdata;
+    size_t total = size * nmemb;
+    char *pos = ptr;
+    char *end = ptr + total;
+
+    while (pos < end) {
+        char *key = strstr(pos, "\"content\":\"");
+        if (!key || key >= end) break;
+        key += 11;
+
+        while (key < end) {
+            if (*key == '"') {
+                break; // Unescaped closing quote
+            }
+            char out_c = *key;
+            if (*key == '\\' && key + 1 < end) {
+                key++;
+                if (*key == 'n') out_c = '\n';
+                else if (*key == 't') out_c = '\t';
+                else if (*key == 'r') out_c = '\r';
+                else out_c = *key; // Preserves \" and \\ without breaking the loop
+            }
+
+            putchar(out_c);
+            if (g_capture_mode) {
+                if (g_evolve_len + 1 < sizeof(g_evolve_code)) {
+                    g_evolve_code[g_evolve_len++] = out_c;
+                    g_evolve_code[g_evolve_len] = '\0';
+                }
+            } else {
+                if (g_reply_len + 1 < sizeof(g_last_reply)) {
+                    g_last_reply[g_reply_len++] = out_c;
+                    g_last_reply[g_reply_len] = '\0';
+                }
+            }
+            key++;
+        }
+        fflush(stdout);
+        pos = key + 1;
     }
-} else {
-    if (g_reply_len + 1 < sizeof(g_last_reply)) {
-        g_last_reply[g_reply_len++] = out_c;
-        g_last_reply[g_reply_len] = '\0';
-    }
-}
-key++;
-}
-fflush(stdout);
-pos = key + 1;
-}
-return total;
+    return total;
 }
 void query_local_llm(sl_u8 ep_sl, sl_u8 mod_sl) {
     char endpoint[512], model_name[256];
@@ -725,9 +732,11 @@ if (!g_capture_mode) {
         if (written > 0) offset += (size_t)written;
     }
 }
-if (offset + 4 < max_payload) {
-snprintf(g_json_payload + offset, max_payload - offset, "]}");
-}
+    if (offset + 4 < max_payload) {
+        snprintf(g_json_payload + offset, max_payload - offset, "]}");
+    } else if (max_payload >= 4) {
+        strcpy(g_json_payload + max_payload - 4, "\"]}");
+    }
 CURL *curl = curl_easy_init();
 if (!curl) return;
 struct curl_slist *headers = NULL;
