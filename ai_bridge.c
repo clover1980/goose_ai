@@ -450,6 +450,8 @@ void revert_evolve(void) {
     execv("./goose_ai_bin", args);
 }
 
+void query_local_llm(sl_u8 ep_sl, sl_u8 mod_sl);
+
 static void pick_three_branches(sl_u8 ep_sl, sl_u8 mod_sl) {
     const char *home = getenv("HOME");
     if (home) chdir(home);
