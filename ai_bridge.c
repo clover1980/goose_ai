@@ -43,22 +43,27 @@ static float g_llm_temp = 0.7f;
 static char g_last_reply[MAX_MSG_LEN] = {0};
 static size_t g_reply_len = 0;
 
-static void get_home_file(const char *filename, char *buf, size_t max_len) {
+static void get_workspace_dir(char *buf, size_t max_len) {
     const char *home = getenv("HOME");
     if (home && home[0] != '\0') {
-        snprintf(buf, max_len, "%s/%s", home, filename);
+        snprintf(buf, max_len, "%s/goose_ai", home);
     } else {
-        snprintf(buf, max_len, "%s", filename);
+        snprintf(buf, max_len, ".");
     }
 }
 
 static void chdir_workspace(void) {
-    const char *home = getenv("HOME");
-    if (home && home[0] != '\0') {
-        char dir[512];
-        snprintf(dir, sizeof(dir), "%s/goose_ai", home);
-        if (chdir(dir) != 0) chdir(home);
-    }
+    char dir[512];
+    get_workspace_dir(dir, sizeof(dir));
+    mkdir(dir, 0755);
+    chdir(dir);
+}
+
+static void get_home_file(const char *filename, char *buf, size_t max_len) {
+    char dir[512];
+    get_workspace_dir(dir, sizeof(dir));
+    mkdir(dir, 0755);
+    snprintf(buf, max_len, "%s/%s", dir, filename);
 }
 
 static void sanitize_slot_name(const char *arg, char *out, size_t max_len) {
@@ -251,12 +256,12 @@ void handle_delete_cmd(void) {
 }
 
 void handle_sessions_cmd(void) {
-    const char *home = getenv("HOME");
-    if (!home || home[0] == '\0') home = ".";
+    char workspace[512];
+    get_workspace_dir(workspace, sizeof(workspace));
 
-    DIR *dir = opendir(home);
+    DIR *dir = opendir(workspace);
     if (!dir) {
-        printf("\x1b[1;31m[Sessions Error] Could not open %s\x1b[0m\n", home);
+        printf("\x1b[1;31m[Sessions Error] Could not open %s\x1b[0m\n", workspace);
         return;
     }
 
@@ -264,7 +269,7 @@ void handle_sessions_cmd(void) {
     size_t prefix_len = strlen(prefix);
     int found = 0;
 
-    printf("\x1b[1;35m[Saved Sessions in %s]:\x1b[0m\n", home);
+    printf("\x1b[1;35m[Saved Sessions in %s]:\x1b[0m\n", workspace);
     struct dirent *entry;
     while ((entry = readdir(dir)) != NULL) {
         const char *name = entry->d_name;
@@ -423,8 +428,6 @@ int is_revert_cmd(void) {
 
 void revert_evolve(void) {
     chdir_workspace();
-    const char *home = getenv("HOME");
-    if (home) chdir(home);
 
     if (access("goose_ai.goose.bak1", F_OK) != 0) {
         printf("\x1b[1;31m[Revert Error] No backup generations (goose_ai.goose.bak1) found.\x1b[0m\n");
@@ -440,10 +443,12 @@ void revert_evolve(void) {
         "cp goose_ai.goose.bak1 goose_ai.goose && "
         "goose --standalone -o goose_ai_prev.c goose_ai.goose && "
         "gcc -O3 -c goose_ai_prev.c -o goose_ai_prev.o && "
-        "gcc -O3 goose_ai_prev.o ai_bridge.o -lcurl -lm -lpthread -o ./goose_ai_bin"
+        "gcc -O3 goose_ai_prev.o ai_bridge.o -lcurl -lm -lpthread -o ./goose_ai_bin && "
+        "rm -f goose_ai_prev.c goose_ai_prev.o"
     );
 
     if (status != 0) {
+        system("rm -f goose_ai_prev.c goose_ai_prev.o");
         printf("\x1b[1;31m[Revert Failed] Compilation error on backup.\x1b[0m\n");
         return;
     }
@@ -464,13 +469,11 @@ void query_local_llm(sl_u8 ep_sl, sl_u8 mod_sl);
 
 static void pick_three_branches(sl_u8 ep_sl, sl_u8 mod_sl) {
     chdir_workspace();
-    const char *home = getenv("HOME");
-    if (home) chdir(home);
 
     char src_code[32768] = {0};
     FILE *f = fopen("goose_ai.goose", "r");
     if (!f) {
-        printf("\x1b[1;31m[Evolve Error] Cannot find ~/goose_ai.goose.\x1b[0m\n");
+        printf("\x1b[1;31m[Evolve Error] Cannot find ~/goose_ai/goose_ai.goose.\x1b[0m\n");
         g_input_buf[0] = '\0';
         return;
     }
@@ -789,14 +792,12 @@ void self_evolve(sl_u8 ep_sl, sl_u8 mod_sl) {
         if (strncmp(g_input_buf, "/evolve ", 8) != 0) return;
     }
     char goal[2048] = {0};
-    strncpy(goal, g_input_buf + 8, sizeof(goal) - 1);
-    chdir_workspace();
-const char *home = getenv("HOME");
-if (home) chdir(home);
+strncpy(goal, g_input_buf + 8, sizeof(goal) - 1);
+chdir_workspace();
 char src_code[32768] = {0};
 FILE *f = fopen("goose_ai.goose", "r");
 if (!f) {
-printf("\x1b[1;31m[Evolve Error] Cannot find ~/goose_ai.goose.\x1b[0m\n");
+printf("\x1b[1;31m[Evolve Error] Cannot find ~/goose_ai/goose_ai.goose.\x1b[0m\n");
 return;
 }
 size_t bytes_read = fread(src_code, 1, sizeof(src_code) - 1, f);
@@ -849,12 +850,14 @@ fclose(out);
 printf("\n\x1b[1;33m[Compiling] Verifying candidate build with Goose + GCC -O3...\x1b[0m\n");
 int status = system("goose --standalone -o goose_ai_next.c goose_ai_next.goose && gcc -O3 -c goose_ai_next.c -o goose_ai_next.o && gcc -O3 goose_ai_next.o ai_bridge.o -lcurl -lm -lpthread -o goose_ai_next");
 if (status != 0) {
+system("rm -f goose_ai_next.goose goose_ai_next.c goose_ai_next.o");
 printf("\x1b[1;31m[Rollback] Candidate failed to compile! Keeping current stable version.\x1b[0m\n");
 return;
 }
 printf("\x1b[1;32m[Success] Compilation passed! Saving context, rotating backups & hot-swapping...\x1b[0m\n");
 save_session_file("hotswap", 1);
 system(
+    "rm -f goose_ai_next.c goose_ai_next.o; "
     "[ -f goose_ai.goose.bak2 ] && mv goose_ai.goose.bak2 goose_ai.goose.bak3; "
     "[ -f goose_ai.goose.bak1 ] && mv goose_ai.goose.bak1 goose_ai.goose.bak2; "
     "cp goose_ai.goose goose_ai.goose.bak1 && "
