@@ -30,6 +30,7 @@ extern fn save_last_reply(path: const u8[:]);
 extern fn input_equals(cmd: const u8[:]) -> i32;
 extern fn prepare_diag_prompt(diag_type: const u8[:], question: const u8[:]);
 extern fn build_health_prompt();
+extern fn build_superbrain_prompt();
 extern fn query_local_llm(endpoint: const u8[:], model_name: const u8[:]);
 
 fn main() {
@@ -38,7 +39,7 @@ fn main() {
     print("\x1b[1;35m=========================================================================================================\x1b[0m");
     print("\x1b[1;37m  GOOSE-AI v2.0  |  Self-Evolving Zero-Heap Assistant (Type /help for all commands)\x1b[0m");
     print("\x1b[2m  Meta: /help /system /save /load /sessions /delete /export /clear /health /evolve /revert /quit\x1b[0m");
-    print("\x1b[2m  Diag: /gpu /temps /ecc /top /uptime\x1b[0m");
+    print("\x1b[2m  Diag: /superbrain /gpu /temps /ecc /top /uptime\x1b[0m");
     print("\x1b[1;35m=========================================================================================================\x1b[0m");
 
     let endpoint = "http://127.0.0.1:9931/v1/chat/completions\0";
