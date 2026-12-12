@@ -93,30 +93,28 @@ goose --version
 Clone the repository and copy `goose_ai.goose` and `ai_bridge.c` into your home directory (`~`), where `/evolve` expects them during live self-modification:
 
 ```bash
-git clone https://github.com/clover1980/goose_ai
-cp ~/goose_ai/goose_ai.goose ~/goose_ai/ai_bridge.c ~
+git clone https://github.com/clover1980/goose_ai ~/goose_ai
 ```
 
 ### 4. Transpile Goose to C and Compile
 
-Use `goose -o` to generate a self-contained C file (`goose_ai.c`), compile both C translation units with `gcc -O3`, and link them into `./goose_ai_bin`:
-
 ```bash
-cd ~
+cd ~/goose_ai
 goose --standalone -o goose_ai.c goose_ai.goose
 gcc -O3 -c ai_bridge.c -o ai_bridge.o
 gcc -O3 -c goose_ai.c -o goose_ai.o
 gcc -O3 goose_ai.o ai_bridge.o -lcurl -lm -lpthread -o goose_ai_bin
 ```
+Warnings during compiling is very normal and can be ignored.
 
 *(Why `goose_ai_bin`? Naming the executable `goose_ai_bin` avoids colliding with the `~/goose_ai` repository directory.)*
-### 5. Start Your Local LLM Server & Launch goose_ai_bin
+### 5. Start Your Local LLM Server & Launch goose_ai_bin (you should be experienced already with starting LLMs in llama.cpp)
 ##### Start llama-server on port 9931 (or update the endpoint URL in ~/goose_ai.goose to match your port/host, such as 11434 for Ollama, and re-run Step 4):
     llama-server -m /path/to/your-model.gguf -c 16384 -ngl 99 
    (other flags according to your experience with llama.cpp)
-   (the context here is 16384, better to have 32768 or more if your hardware allows)
+   (the context size here is 16384, better to have 32768 or more if your hardware allows)
    
-In another terminal, launch `goose_ai_bin`:
+After LLM successfully launched in another terminal, launch `goose_ai_bin`:
 
 ```bash
 cd ~
