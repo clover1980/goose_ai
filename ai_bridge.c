@@ -102,6 +102,7 @@ void handle_help_cmd(void) {
     printf("  \x1b[1;36m/export [name]\x1b[0m     Export active chat (or saved slot) to Markdown (.md)\n");
     printf("  \x1b[1;36m/clear\x1b[0m             Clear active chat memory (keeps system prompt)\n\n");
     printf("\x1b[1;33mHardware Diagnostics:\x1b[0m\n");
+    printf("  \x1b[1;36m/superbrain\x1b[0m        Full-spectrum hardware sweep (GPU, thermals, ECC, RAM, uptime)\n");
     printf("  \x1b[1;36m/health\x1b[0m            Full GPU + RAM telemetry + EDAC/MCE check\n");
     printf("  \x1b[1;36m/gpu\x1b[0m               Check VRAM, temp, utilization & power\n");
     printf("  \x1b[1;36m/temps\x1b[0m             Read CPU/NVMe/system thermal sensors\n");
@@ -675,6 +676,33 @@ pclose(p);
 snprintf(g_input_buf, sizeof(g_input_buf),
 "Analyze my hardware telemetry:\n%s",
 raw_stats);
+}
+void build_superbrain_prompt(void) {
+    char raw_stats[12288] = {0};
+    FILE *p = popen(
+        "echo '=== 1. GPU ==='; "
+        "nvidia-smi --query-gpu=name,temperature.gpu,utilization.gpu,memory.used,memory.total,power.draw --format=csv,noheader 2>/dev/null; "
+        "echo '=== 2. THERMALS ==='; "
+        "sensors 2>/dev/null | grep -E 'Package|Core 0|Composite|Sensor 2|temp1'; "
+        "echo '=== 3. ECC / MCE ==='; "
+        "tail -n 5 /var/log/ram_telemetry.csv 2>/dev/null; "
+        "dmesg | grep -iE 'edac|mce|hardware error' | tail -n 5; "
+        "echo '=== 4. TOP RAM PROCESSES ==='; "
+        "ps -eo pid,user,rss,comm --sort=-rss | head -n 8; "
+        "echo '=== 5. UPTIME & MEMORY ==='; "
+        "uptime && free -h",
+        "r"
+    );
+    if (p) {
+        size_t n = fread(raw_stats, 1, sizeof(raw_stats) - 1, p);
+        raw_stats[n] = '\0';
+        pclose(p);
+    }
+    snprintf(g_input_buf, sizeof(g_input_buf),
+        "SUPERBRAIN FULL-SPECTRUM DIAGNOSTIC:\n"
+        "Analyze all 5 telemetry sections below (GPU, Thermals, ECC/MCE, Top RAM, Uptime/Load). "
+        "Flag any anomalies, thermal throttling, memory leaks, or hardware errors, and finish with a prioritized action plan:\n\n%s",
+        raw_stats);
 }
 size_t stream_callback(char *ptr, size_t size, size_t nmemb, void *userdata) {
     (void)userdata;
