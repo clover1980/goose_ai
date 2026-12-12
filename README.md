@@ -7,9 +7,10 @@ Disclaimer: this is a hobby project, work or updates not guaranteed, be ready th
 4. We need to be concentrated on 2 main goals - keeping code size small as possible and in self-improvement would be great to offer user 3 random improving ways (branches of "Ai tree").
 5. more maintenance tests planned.
 6. i'm thinking to get it to 2.0 with addition of back-ups/restores to self-improvement mechanics, with gen temperature to be more creative and freeze this project as base platform (after random self-improvements(growing) it will be hard to keep track of changes), at the same time forking it in attempting to reproduce in this engine my own DSH-the original one is not really working as ive wanted, many plugins there ignored by model.</i>
+7. December 2026. Another test. Everything fully works, i have cleaned the messy files making outside main folder in Home directory and added Superbrain feature which made there by "self-evolve" and basically combining all hardware tests into one complex full testing diagnostics of your hardware (recommended to use a fast LLM for this).
 
 
-# Goose_AI 🦢⚡ ver. 2.0
+# Goose_AI 🦢⚡ + Superbrain 🧠⚡ ver. 2.0
 
 **A zero-heap, self-evolving local terminal AI assistant (`goose_ai`) written in the [Goose](https://aardappel.github.io/goose/) systems language and C.**
 
@@ -59,6 +60,8 @@ Unlike static AI wrappers, **`goose_ai`** is built as a **living, self-improving
   * `/health` — Streams `nvidia-smi` GPU metrics, RAM telemetry, and kernel `EDAC`/`MCE` ECC error logs to the LLM for diagnostics
   * `/gpu` — Checks GPU VRAM usage, temperature, utilization, and power draw
   * `/top` — Inspects top physical RAM-consuming processes
+  *   * `/superbrain` 🧠⚡ — **Full-Spectrum Hardware Sweep:** Runs a single-pass diagnostic across GPU metrics, CPU/NVMe thermal sensors, kernel `EDAC`/`MCE` ECC logs, top RAM consumers, and system uptime—delivering a unified health report and prioritized action plan in one fast LLM turn *(originally grown autonomously via `/evolve`)*
+
 
 ---
 
@@ -157,7 +160,7 @@ or:
 | `/temps` | Reads CPU, NVMe, and motherboard thermal sensors via lm-sensors and checks for overheating or throttling |
 | `/ecc` | Inspects /var/log/ram_telemetry.csv and kernel logs for correctable or uncorrectable RAM/GPU memory errors |
 | `/uptime` | Checks how long the server has been running, current CPU load averages, and available free RAM |
-| `/superbrain` | Run a 6-phase sequential hardware sweep (GPU, thermals, ECC, RAM, uptime) followed by a prioritized synthesis |
+| `/superbrain` 🧠⚡ | Run a full-spectrum hardware sweep (GPU, thermals, ECC, RAM, uptime) and generate a prioritized action plan in one prompt |
 | `/quit` or `exit` | Exit GooseAI |
 
 ---
