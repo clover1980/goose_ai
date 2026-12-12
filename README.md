@@ -157,6 +157,7 @@ or:
 | `/temps` | Reads CPU, NVMe, and motherboard thermal sensors via lm-sensors and checks for overheating or throttling |
 | `/ecc` | Inspects /var/log/ram_telemetry.csv and kernel logs for correctable or uncorrectable RAM/GPU memory errors |
 | `/uptime` | Checks how long the server has been running, current CPU load averages, and available free RAM |
+| `/superbrain` | Run a 6-phase sequential hardware sweep (GPU, thermals, ECC, RAM, uptime) followed by a prioritized synthesis |
 | `/quit` or `exit` | Exit GooseAI |
 
 ---
