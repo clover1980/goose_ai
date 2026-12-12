@@ -287,7 +287,7 @@ void handle_sessions_cmd(void) {
             if (strcmp(slot, "hotswap") == 0) continue;
 
             char full_path[512];
-            snprintf(full_path, sizeof(full_path), "%s/%s", home, name);
+snprintf(full_path, sizeof(full_path), "%s/%s", workspace, name);
 
             int magic = 0, msg_count = 0;
             FILE *f = fopen(full_path, "rb");
