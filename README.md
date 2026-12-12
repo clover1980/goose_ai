@@ -49,12 +49,12 @@ Unlike static AI wrappers, **`goose_ai`** is built as a **living, self-improving
 * **Zero-Heap Runtime:** All conversation history, JSON payloads, and code-capture buffers live in bounded static BSS memory (`MAX_HISTORY = 16`) with zero dynamic `malloc`/`free` calls.
 * **Live Self-Modification (`/evolve <goal>`):** Reads its own `goose_ai.goose` source code, asks your local LLM to implement a new feature, compiles the candidate via `goose` + `gcc -O3`, automatically rolls back if compilation fails, and hot-swaps into the upgraded binary via `execv()` while preserving active chat history.
 * **Persistent Session Management:**
-  * `/save [name]` & `/load [name]` — Instant binary snapshots (`~/.goose_session_<name>.bin`)
+  * `/save [name]` & `/load [name]` — Instant binary snapshots (`~/goose_ai/.goose_session_<name>.bin`)
   * `/sessions` — List saved slots with message counts and timestamps
   * `/delete <name>` — Remove old session files
   * `/export [name]` — Export active or saved conversations into clean Markdown (`.md`)
   * `/clear` — Reset active conversation memory while keeping your system prompt
-* **Persistent System Persona (`/system`):** View or update your assistant's persona mid-session, automatically saved to `~/.goose_system_prompt.txt`.
+* **Persistent System Persona (`/system`):** View or update your assistant's persona mid-session, automatically saved to `~/goose_ai/.goose_system_prompt.txt`.
 * **Built-In Hardware Telemetry:**
   * `/health` — Streams `nvidia-smi` GPU metrics, RAM telemetry, and kernel `EDAC`/`MCE` ECC error logs to the LLM for diagnostics
   * `/gpu` — Checks GPU VRAM usage, temperature, utilization, and power draw
@@ -88,9 +88,9 @@ Verify that `goose` is working:
 goose --version
 ```
 
-### 3. Clone `goose_ai` and Stage Working Files
+### 3. Clone `goose_ai`
 
-Clone the repository and copy `goose_ai.goose` and `ai_bridge.c` into your home directory (`~`), where `/evolve` expects them during live self-modification:
+Clone the repository into `~/goose_ai` (all builds, backups, saved sessions, and exports remain self-contained inside this folder):
 
 ```bash
 git clone https://github.com/clover1980/goose_ai ~/goose_ai
@@ -108,8 +108,9 @@ gcc -O3 goose_ai.o ai_bridge.o -lcurl -lm -lpthread -o goose_ai_bin
 Warnings during compiling is very normal and can be ignored.
 
 *(Why `goose_ai_bin`? Naming the executable `goose_ai_bin` avoids colliding with the `~/goose_ai` repository directory.)*
+
 ### 5. Start Your Local LLM Server & Launch goose_ai_bin (you should be experienced already with starting LLMs in llama.cpp)
-##### Start llama-server on port 9931 (or update the endpoint URL in ~/goose_ai.goose to match your port/host, such as 11434 for Ollama, and re-run Step 4):
+##### Start llama-server on port 9931 (or update the endpoint URL in ~/goose_ai/goose_ai.goose to match your port/host, such as 11434 for Ollama, and re-run Step 4):
     llama-server -m /path/to/your-model.gguf -c 16384 -ngl 99 
    (other flags according to your experience with llama.cpp)
    (the context size here is 16384, better to have 32768 or more if your hardware allows)
@@ -117,7 +118,7 @@ Warnings during compiling is very normal and can be ignored.
 After LLM successfully launched in another terminal, launch `goose_ai_bin`:
 
 ```bash
-cd ~
+cd ~/goose_ai
 ./goose_ai_bin
 ```
 
