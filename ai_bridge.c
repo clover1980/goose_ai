@@ -52,6 +52,15 @@ static void get_home_file(const char *filename, char *buf, size_t max_len) {
     }
 }
 
+static void chdir_workspace(void) {
+    const char *home = getenv("HOME");
+    if (home && home[0] != '\0') {
+        char dir[512];
+        snprintf(dir, sizeof(dir), "%s/goose_ai", home);
+        if (chdir(dir) != 0) chdir(home);
+    }
+}
+
 static void sanitize_slot_name(const char *arg, char *out, size_t max_len) {
     snprintf(out, max_len, "default");
     if (arg && arg[0] != '\0') {
@@ -413,6 +422,7 @@ int is_revert_cmd(void) {
 }
 
 void revert_evolve(void) {
+    chdir_workspace();
     const char *home = getenv("HOME");
     if (home) chdir(home);
 
@@ -453,6 +463,7 @@ void revert_evolve(void) {
 void query_local_llm(sl_u8 ep_sl, sl_u8 mod_sl);
 
 static void pick_three_branches(sl_u8 ep_sl, sl_u8 mod_sl) {
+    chdir_workspace();
     const char *home = getenv("HOME");
     if (home) chdir(home);
 
@@ -777,8 +788,9 @@ void self_evolve(sl_u8 ep_sl, sl_u8 mod_sl) {
         pick_three_branches(ep_sl, mod_sl);
         if (strncmp(g_input_buf, "/evolve ", 8) != 0) return;
     }
-char goal[2048] = {0};
-strncpy(goal, g_input_buf + 8, sizeof(goal) - 1);
+    char goal[2048] = {0};
+    strncpy(goal, g_input_buf + 8, sizeof(goal) - 1);
+    chdir_workspace();
 const char *home = getenv("HOME");
 if (home) chdir(home);
 char src_code[32768] = {0};
