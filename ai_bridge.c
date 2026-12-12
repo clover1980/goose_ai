@@ -485,7 +485,7 @@ static void pick_three_branches(sl_u8 ep_sl, sl_u8 mod_sl) {
     snprintf(g_input_buf, sizeof(g_input_buf),
         "Analyze my current Goose assistant source code:\n\n%s\n\n"
         "Propose 3 distinct, creative, compact self-improvement branches (new slash commands, workflows, or smart routing) using ONLY existing C FFI helpers.\n"
-        "Available C helpers: input_equals, input_starts_with, prepare_diag_prompt(\"gpu\"|\"temps\"|\"ecc\"|\"top\"|\"uptime\", q), prepare_file_prompt, prepare_exec_prompt, save_last_reply.\n"
+        "Available C helpers: input_equals, input_starts_with, prepare_diag_prompt(\"gpu\"|\"temps\"|\"ecc\"|\"top\"|\"uptime\", q), build_superbrain_prompt, prepare_file_prompt, prepare_exec_prompt, save_last_reply.\n"
         "CRITICAL: Output ONLY 3 numbered lines (1. ..., 2. ..., 3. ...). Keep each idea under 15 words and focused on keeping goose_ai.goose small. No <think> tags or extra text.",
         src_code);
 
@@ -837,6 +837,7 @@ snprintf(g_input_buf, sizeof(g_input_buf),
 "Available C helpers you can call:\n"
 "- input_equals(\"/cmd\") -> i32\n"
 "- prepare_diag_prompt(\"gpu\"|\"temps\"|\"ecc\"|\"top\"|\"uptime\", \"question\")\n"
+"- build_superbrain_prompt() (gathers full GPU, thermals, ECC, top RAM & uptime telemetry)\n"
 "- input_starts_with(\"/prefix \") -> i32\n"
 "- prepare_file_prompt(\"question\") (reads path after command space into prompt)\n"
 "- prepare_exec_prompt(\"question\") (runs shell command after command space into prompt)\n"
